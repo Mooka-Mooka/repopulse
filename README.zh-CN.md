@@ -1,0 +1,278 @@
+# RepoPulse
+
+**这个开源项目还活着吗——还是正在悄悄死去？**
+
+[English](README.md) | [العربية](README.ar.md) | [简体中文](README.zh-CN.md) | [한국어](README.ko.md)
+
+[![Rust](https://img.shields.io/badge/Rust-stable-orange?logo=rust&logoColor=white)](https://www.rust-lang.org/)
+[![Axum](https://img.shields.io/badge/Axum-0.8-blue)](https://github.com/tokio-rs/axum)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
+RepoPulse 是一个用 **Rust** 编写的完整 Web 应用，用于测量任何公开 GitHub
+仓库的"脉搏"。粘贴仓库链接（或只输入 `owner/repo`），RepoPulse 就会从
+GitHub REST API 获取实时数据，并将其转化为一个 **0 到 100 的脉搏分数**、
+一句直白的结论、六项加权子分数，以及一份基于真实数据得出的优势与风险
+清单——全部呈现在一张 MOOKA 品牌风格的结果卡片上，可一键复制或分享到 X。
+
+Web 界面本身完整支持**四种语言**——英文、阿拉伯文、简体中文和韩文——
+页眉设有语言切换器。阿拉伯语为从右到左（RTL），其余三种为从左到右
+（LTR）。所选语言保存在 cookie 中并随链接与表单传递；首次访问时根据
+浏览器的 `Accept-Language` 检测，无法匹配时回退到阿拉伯语。本文档也
+提供相同的四种语言版本。
+
+## 为什么需要 RepoPulse？
+
+星标数并不能告诉你一个项目是否值得依赖。一个仓库可能有 40,000 颗星，却
+只有一个精疲力竭的维护者；也可能只有 300 颗星，却有一个健康、分布合理、
+每周发版的团队。在把某个依赖引入你的产品之前——或者在投入时间参与一个
+项目之前——你真正想知道的是：
+
+- 还有人在推送代码吗？
+- 社区真的在参与（fork、watch），还是只有星标？
+- 未关闭的 issue 是否在以项目无法承受的速度堆积？
+- 如果头号贡献者明天消失，会发生什么？（这就是**巴士因子 Bus Factor**）
+- 发版是否规律且近期？
+- 是否有许可证和基本文档，让你能合法使用它？
+
+RepoPulse 在一个页面内回答这六个问题，并公开其评分方法与局限（见
+[评分方法](#评分方法)）。
+
+## 功能
+
+- **一个输入框，完整分析**——接受 `owner/repo`、完整的 GitHub URL、带额外
+  路径的 URL（如 `/issues`），以及 SSH 形式的 `git@github.com:owner/repo`。
+- **0–100 脉搏分数**，配发光的环形仪表和结论：*强劲跳动*（80+）、*存活*
+  （60–79）、*正在放缓*（40–59）、*奄奄一息*（40 以下）。已归档的仓库
+  无论过去多辉煌，总分上限为 25。
+- **六项加权子分数**：活跃度、社区、维护、巴士因子、发版、文档与许可证
+  ——每项都有进度条、公开权重和基于数据的说明。
+- **通俗易懂的优势与风险**，由透明规则根据抓取到的数据生成（已归档？
+  单一贡献者主导？没有许可证？issue 积压？）。
+- **可分享的结果卡片**，采用 MOOKA 视觉风格，可一键复制现成的分享文本，
+  也可通过按钮分享到 X。
+- **最近分析记录**保存在 SQLite 中并显示在首页，结果缓存一小时，重复
+  查询不会消耗 GitHub API 配额。
+- **四语言界面**（英文、阿拉伯语 RTL、简体中文、韩文）：每个页面、结论、
+  子分数、优势/风险、错误与分享文本均已翻译；选择保存在 cookie 中。
+- **JSON API**，供程序调用（`/api/analyze`，支持 `?lang=`）。
+- **友好的错误处理**：输入无效、仓库不存在/为私有、GitHub 速率限制。
+- **单个小巧的二进制文件**（release 构建约 7 MB），服务端渲染 HTML，
+  无 JavaScript 框架，无需托管外部静态资源。
+
+## 真实示例
+
+以下为 RepoPulse 基于 GitHub 实时数据生成的真实分析（2026 年 12 月）：
+
+| 仓库 | 脉搏分数 | 结论 | 要点 |
+|---|---|---|---|
+| [`gofiber/fiber`](https://github.com/gofiber/fiber) | **95/100** | 强劲跳动 | 活跃度 100、社区 88、维护 100、巴士因子 85（头号贡献者约占抽样贡献的 30%）、发版 100（分析时最新版为 `v3.8.0`）、文档与许可证 100（MIT）。无明显风险。 |
+| [`Zaneris/passenger`](https://github.com/Zaneris/passenger) | **76/100** | 存活 | 一个年轻而活跃的项目——但 RepoPulse 明确提示风险：**一位贡献者占抽样贡献的约 98%**（巴士因子子分数仅 8）。今天健康，但那个人一旦停下就很脆弱。 |
+
+第二行正是 RepoPulse 的意义所在：一个项目在星标和活跃度上看起来很棒，
+却可能带着结构性风险，只有当你去看*是谁*在做这些工作时才会发现。
+
+## 评分方法
+
+该分数是**仅基于 GitHub 公开数据的估计**，不是对代码质量、安全性或是否
+适合你的场景的判断。权重固定且公开：
+
+| 维度 | 权重 | 计算方式 |
+|---|---|---|
+| **活跃度** | 25% | 最近一次 `push` 的时间：今天 = 100，≤7 天 = 95，≤30 = 85，≤90 = 70，≤180 = 50，≤365 = 30，更久 = 12。已归档 = 5。 |
+| **社区** | 20% | 对星标（最高 70 分）、fork（20）、watcher/订阅者（10）取对数刻度——从 10 → 100 星的跃升比 10,000 → 10,090 更重要。 |
+| **维护** | 15% | 未关闭 issue 相对社区规模（星标）：`100 − (open_issues / (stars + 50)) × 220`，钳制在 0–100。 |
+| **巴士因子** | 15% | 前 100 位贡献者中头号贡献者的贡献占比：≤20% = 100，≤35% = 85，≤50% = 65，≤70% = 40，≤90% = 20，更高 = 8。"巴士因子"指多少人消失后项目就会停滞；单一主导贡献者意味着因子为 1。 |
+| **发版** | 15% | 最近 30 个版本中已发布版本的数量（最高 45 分，20 个时饱和）+ 最新版本的时近性（最高 55）。无版本 = 15。 |
+| **文档与许可证** | 10% | 有许可证 35、描述清晰 20、topics 最高 20、主页/文档链接 15、检测到语言 10。 |
+
+结论：**80+ 强劲跳动**，**60–79 存活**，**40–59 正在放缓**，**40 以下
+奄奄一息**。已归档仓库总分上限为 25。
+
+### 诚实的局限
+
+- 巴士因子基于 GitHub 返回的**前 100 位贡献者**计算，贡献数为 GitHub
+  自身的数据。
+- GitHub 的 `open_issues_count` **包含 pull request**，因此"维护"是积压
+  压力信号，而非纯粹的 bug 计数。
+- 发版评分仅查看**最近 30 个版本**。
+- 新但优秀的项目在社区分上会偏低；有名但被放弃的项目会被活跃度和归档
+  上限拉低。请看子分数，而不只是总分。
+
+## 快速开始
+
+要求：通过 [rustup](https://rustup.rs) 安装的 stable 版 Rust。
+
+```bash
+git clone <this-repository>
+cd repopulse
+cargo run --release
+# 然后打开 http://localhost:8080
+```
+
+或先构建再运行二进制文件：
+
+```bash
+cargo build --release
+./target/release/repopulse
+```
+
+可以立即用首页内置示例试用（`gofiber/fiber`、`Zaneris/passenger`），或
+粘贴任意公开仓库。
+
+### 配置
+
+| 环境变量 | 默认值 | 说明 |
+|---|---|---|
+| `PORT` | `8080` | 服务器监听端口 |
+| `DATABASE_PATH` | `repopulse.db` | 保存分析历史与缓存的 SQLite 文件 |
+| `GITHUB_TOKEN` | —（可选） | GitHub token，可将 API 速率限制从 60 次/小时提升到 5,000 次/小时。访问公开数据无需特殊权限 |
+| `GITHUB_API_BASE` | `https://api.github.com` | API 基础 URL（如用于 GitHub Enterprise） |
+
+```bash
+PORT=3000 GITHUB_TOKEN=ghp_xxx ./target/release/repopulse
+```
+
+**速率限制：** 无 token 时，GitHub 允许每个 IP 每小时 60 次请求。每次
+新分析消耗 3 次请求（仓库、贡献者、版本）；结果缓存一小时，重复查询
+免费。超出个人使用的场景请设置 `GITHUB_TOKEN`。
+
+## Docker
+
+```bash
+docker build -t repopulse .
+docker run -p 8080:8080 -v repopulse-data:/data -e GITHUB_TOKEN=ghp_xxx repopulse
+```
+
+镜像为多阶段构建：用 Rust 构建，在 Debian slim 上以非 root 用户运行，
+SQLite 数据库位于 `/data` 卷，并带有 `/healthz` 健康检查。
+
+## API
+
+### `GET /api/analyze?repo=owner/repo&lang=zh`
+
+以 JSON 返回完整分析。可选参数 `lang`（`en`、`ar`、`zh`、`ko`）会本地化
+所有文本字段（结论、子分数标题/详情、优势、风险、分享文本、错误）；
+不提供时根据 cookie / `Accept-Language` 解析，回退到阿拉伯语。请求示例：
+
+```bash
+curl "http://localhost:8080/api/analyze?repo=gofiber/fiber"
+```
+
+`lang=ar` 的简化响应示例（字段名与结构准确；文本值随所请求的语言）：
+
+```json
+{
+  "repo": {
+    "full_name": "gofiber/fiber",
+    "html_url": "https://github.com/gofiber/fiber",
+    "description": "⚡️ Express inspired web framework written in Go",
+    "language": "Go",
+    "stargazers_count": 40771,
+    "forks_count": 2240,
+    "subscribers_count": 298,
+    "open_issues_count": 27,
+    "archived": false,
+    "license": { "name": "MIT License", "spdx_id": "MIT" },
+    "topics": ["go", "fiber", "framework"]
+  },
+  "score": 95,
+  "verdict": "نابض بقوة",
+  "verdict_detail": "…",
+  "subscores": [
+    { "key": "activity",    "title": "النشاط",            "score": 100, "weight": 25, "detail": "…" },
+    { "key": "community",   "title": "المجتمع",           "score": 88,  "weight": 20, "detail": "…" },
+    { "key": "maintenance", "title": "الصيانة",           "score": 100, "weight": 15, "detail": "…" },
+    { "key": "bus",         "title": "عامل الحافلة",      "score": 85,  "weight": 15, "detail": "…" },
+    { "key": "releases",    "title": "الإصدارات",         "score": 100, "weight": 15, "detail": "…" },
+    { "key": "docs",        "title": "التوثيق والرخصة",   "score": 100, "weight": 10, "detail": "…" }
+  ],
+  "strengths": ["…"],
+  "risks": [],
+  "top_contributor": "ReneWerner87",
+  "top_contributor_share": 0.30,
+  "contributors_sampled": 100,
+  "releases_count": 30,
+  "latest_release": "v3.8.0",
+  "share_text": "…",
+  "analyzed_at": 1797480000,
+  "cached": false
+}
+```
+
+错误时返回 `{"error": "…"}` 及相应 HTTP 状态码（400 输入无效、404 仓库
+不存在/为私有、429/403 达到速率限制）。
+
+### 路由
+
+| 路由 | 说明 |
+|---|---|
+| `GET /` | 首页：分析表单、示例、最近分析 |
+| `GET /analyze?repo=owner/repo` | 分析结果页 |
+| `POST /analyze` | 通过表单字段 `repo` 获取相同结果 |
+| `GET /api/analyze?repo=owner/repo` | 以 JSON 返回完整分析 |
+| `GET /healthz` | `{"status":"ok","service":"repopulse"}` |
+| `GET /assets/logo.png` | MOOKA 标志（内嵌于二进制文件） |
+
+## 技术栈
+
+- **[Rust](https://www.rust-lang.org/)**（stable，edition 2021）——从界面
+  到服务器的整个应用。
+- **[Axum](https://github.com/tokio-rs/axum) 0.8** + **[Tokio](https://tokio.rs/)**
+  ——HTTP 服务器与路由。
+- **[reqwest](https://github.com/seanmonstar/reqwest)**（rustls）——GitHub
+  REST API 客户端，支持系统代理与原生根证书。
+- **[rusqlite](https://github.com/rusqlite/rusqlite)**（内嵌 SQLite）——
+  分析历史与一小时结果缓存；无需运行数据库服务器。
+- **serde / serde_json / chrono**——数据建模与时间处理。
+- 服务端渲染 HTML，配手绘的内联 SVG 线条图标；MOOKA 标志以字节数组形式
+  内嵌于二进制文件（`src/logo.rs`），仓库与部署均不含二进制资源。
+
+## 项目结构
+
+```
+repopulse/
+├── Cargo.toml
+├── Dockerfile
+├── LICENSE
+├── CONTRIBUTING.md
+├── README.md            # English
+├── README.ar.md         # العربية
+├── README.zh-CN.md      # 简体中文（本文件）
+├── README.ko.md         # 한국어
+├── assets/
+│   └── style.css        # MOOKA 视觉风格
+└── src/
+    ├── main.rs          # 服务器与路由（Axum + Tokio）
+    ├── github.rs        # GitHub REST API 客户端与错误映射
+    ├── scoring.rs       # 评分逻辑、结论、规则 + 单元测试
+    ├── i18n.rs          # 英文/阿拉伯文/中文/韩文全部文本
+    ├── db.rs            # SQLite：历史与缓存
+    ├── models.rs        # 数据模型
+    ├── views.rs         # 服务端渲染 HTML + 内联 SVG 图标
+    └── logo.rs          # 以字节数组内嵌的 MOOKA 标志
+```
+
+## 测试
+
+```bash
+cargo test
+```
+
+单元测试覆盖：仓库输入解析（所有接受的格式与无效输入）、结论区间、健康
+仓库得高分、已归档仓库得低分、单一贡献者的巴士因子风险。
+
+## 贡献
+
+欢迎提交 issue 和 pull request——见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+英文、阿拉伯文、中文或韩文的贡献都可以。尤其欢迎：新的健康信号、有证据
+支持的评分方法改进、界面本地化。
+
+## 许可证
+
+[MIT](LICENSE) © 2026 Mooka-Mooka。
+
+---
+
+以 **MOOKA · Web Developer** 品牌打造——源自一个阿拉伯语开源项目推介
+系列，该系列每次介绍一个开源项目。RepoPulse 正是这个系列每天所问问题
+背后的工具：*这个项目还活着吗？你能信任它吗？*
