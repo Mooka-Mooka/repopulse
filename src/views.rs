@@ -111,7 +111,7 @@ fn sidebar(lang: Lang, settings: &Settings, active: &str) -> String {
         .map(|(key, path, ic, label)| {
             let cls = if *key == active { "nav-link nav-active" } else { "nav-link" };
             format!(
-                r#"<a class="{cls}" href="{path}?lang={code}"><span class="nav-icon">{}</span><span>{}</span></a>"#,
+                r#"<a class="{cls}" href="{path}?lang={code}"><span class="nav-icon">{}</span><span class="nav-label">{}</span></a>"#,
                 icon(ic),
                 esc(label)
             )
@@ -130,7 +130,7 @@ fn sidebar(lang: Lang, settings: &Settings, active: &str) -> String {
     <span class="brand-tagline">{tagline}</span>
   </a>
   <nav class="side-nav">{links}</nav>
-  <div class="side-foot"><span class="chip">{chip}</span></div>
+  <div class="side-foot"><span class="side-chip">{chip}</span></div>
 </aside>
 <div class="nav-overlay" id="nav-overlay"></div>"#,
         app_name = esc(&settings.app_name),
@@ -156,6 +156,7 @@ fn layout(
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title} — {app_name}</title>
 <meta name="description" content="{meta_description}">
+<link rel="icon" type="image/png" href="/assets/logo.png">
 <style>{CSS}</style>
 <style>:root{{--violet:{accent1};--teal:{accent2}}}</style>
 </head>
@@ -168,7 +169,7 @@ fn layout(
   <button type="button" class="menu-btn" id="menu-btn" aria-label="{menu_label}">{menu_icon}</button>
   <div class="topbar-side">
     {switcher}
-    <span class="chip">{chip}</span>
+    <span class="chip chip-top">{chip}</span>
   </div>
 </header>
 <main class="wrap">
@@ -258,7 +259,7 @@ fn search_form(lang: Lang, prefill: &str) -> String {
   <label class="search-label" for="repo">{label}</label>
   <div class="search-row">
     <input id="repo" name="repo" type="text" dir="ltr" placeholder="gofiber/fiber" value="{prefill}" required autocomplete="off" spellcheck="false">
-    <button id="analyze-btn" type="submit"><span class="btn-icon">{search}</span>{analyze_btn}</button>
+    <button id="analyze-btn" class="btn btn-primary" type="submit"><span class="btn-icon">{search}</span>{analyze_btn}</button>
   </div>
   <div class="examples">
     <span>{try_examples}</span>
@@ -482,10 +483,10 @@ pub fn result(lang: Lang, settings: &Settings, a: &Analysis) -> String {
   </div>
   <div class="pulse-info">
     <span class="chip chip-inline">{card_chip}</span>
-    <h1 class="repo-name" dir="ltr">{full_name}</h1>
+    <h1 class="repo-name">{full_name}</h1>
     <p class="verdict {cls}">{verdict}</p>
     <p class="verdict-detail">{verdict_detail}</p>
-    <p class="repo-desc" dir="auto">{description}</p>
+    <p class="repo-desc">{description}</p>
     <div class="meta-row">
       <span class="meta">{star} {stars} {stars_word}</span>
       <span class="meta">{fork_icon} {forks} {forks_word}</span>
@@ -632,7 +633,7 @@ pub fn compare(
             for (sa, sb) in a.subscores.iter().zip(b.subscores.iter()) {
                 let d = (sa.score as i16 - sb.score as i16).abs();
                 rows.push_str(&format!(
-                    r#"<tr><th><span class="tile tile-sm">{}</span> {} <span class="weight">{}%</span></th>{}{}<td class="cmp-diff">{}</td></tr>"#,
+                    r#"<tr><th><span class="cmp-metric"><span class="tile tile-sm">{}</span><span>{}</span><span class="weight">{}%</span></span></th>{}{}<td class="cmp-diff">{}</td></tr>"#,
                     icon_for_key(&sa.key),
                     esc(&sa.title),
                     sa.weight,
@@ -646,7 +647,7 @@ pub fn compare(
                     r#"<th class="cmp-repo"><a dir="ltr" href="/analyze?repo={}&lang={}">{}</a><span class="cmp-verdict {}">{}</span></th>"#,
                     url_encode(&x.repo.full_name),
                     code,
-                    esc(&x.repo.full_name),
+                    esc(&x.repo.full_name).replace("/", "/<wbr>"),
                     score_class(x.score),
                     esc(&x.verdict)
                 )
@@ -815,8 +816,8 @@ pub fn history(
                     r#"<tr>
   <td><a class="hist-repo" dir="ltr" href="/analyze?repo={enc}&lang={code}">{repo}</a></td>
   <td class="cmp-score {cls}">{score}</td>
-  <td>{verdict}</td>
-  <td dir="ltr">{date}</td>
+  <td class="hist-col-verdict">{verdict}</td>
+  <td class="hist-col-date" dir="ltr">{date}</td>
   <td class="hist-actions">
     <a class="btn btn-ghost btn-sm" href="/analyze?repo={enc}&lang={code}">{view}</a>
     <form class="inline-form" action="/history/delete" method="post">
@@ -840,7 +841,7 @@ pub fn history(
             .collect();
         format!(
             r#"<section class="glass table-card"><div class="table-scroll"><table class="hist-table">
-  <thead><tr><th>{repo_h}</th><th>{score_h}</th><th>{verdict_h}</th><th>{date_h}</th><th>{actions_h}</th></tr></thead>
+  <thead><tr><th>{repo_h}</th><th>{score_h}</th><th class="hist-col-verdict">{verdict_h}</th><th class="hist-col-date">{date_h}</th><th>{actions_h}</th></tr></thead>
   <tbody>{rows}</tbody>
 </table></div></section>"#,
             repo_h = esc(v.history_repo),

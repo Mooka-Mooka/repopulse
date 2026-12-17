@@ -195,6 +195,8 @@ pub struct Texts {
     pub err_status_tpl: &'static str,      // {status}
     pub err_bad_response_tpl: &'static str, // {detail}
     pub err_api_repo_required: &'static str,
+    pub err_page_not_found: &'static str,
+    pub err_export_format: &'static str,
 }
 
 /// استبدال بسيط لعناصر `{key}` في القوالب.
@@ -303,6 +305,8 @@ pub static AR: Texts = Texts {
     err_status_tpl: "ردّ GitHub بحالة {status}",
     err_bad_response_tpl: "ردّ غير مفهوم من GitHub: {detail}",
     err_api_repo_required: "معامل repo مطلوب، مثال: /api/analyze?repo=gofiber/fiber",
+    err_page_not_found: "الصفحة المطلوبة غير موجودة. تحقق من الرابط أو ارجع إلى لوحة التحليل.",
+    err_export_format: "صيغة التصدير غير مدعومة. استخدم format=json أو format=csv.",
 };
 
 pub static EN: Texts = Texts {
@@ -402,6 +406,8 @@ pub static EN: Texts = Texts {
     err_status_tpl: "GitHub responded with status {status}",
     err_bad_response_tpl: "Unrecognized response from GitHub: {detail}",
     err_api_repo_required: "The repo parameter is required, e.g. /api/analyze?repo=gofiber/fiber",
+    err_page_not_found: "The requested page does not exist. Check the URL or return to the dashboard.",
+    err_export_format: "Unsupported export format. Use format=json or format=csv.",
 };
 
 pub static ZH: Texts = Texts {
@@ -501,6 +507,8 @@ pub static ZH: Texts = Texts {
     err_status_tpl: "GitHub 返回状态 {status}",
     err_bad_response_tpl: "无法识别 GitHub 的响应：{detail}",
     err_api_repo_required: "必须提供 repo 参数，例如：/api/analyze?repo=gofiber/fiber",
+    err_page_not_found: "请求的页面不存在。请检查链接或返回分析面板。",
+    err_export_format: "不支持的导出格式。请使用 format=json 或 format=csv。",
 };
 
 pub static KO: Texts = Texts {
@@ -600,6 +608,8 @@ pub static KO: Texts = Texts {
     err_status_tpl: "GitHub가 상태 {status}(으)로 응답했습니다",
     err_bad_response_tpl: "GitHub 응답을 이해할 수 없습니다: {detail}",
     err_api_repo_required: "repo 매개변수가 필요합니다. 예: /api/analyze?repo=gofiber/fiber",
+    err_page_not_found: "요청한 페이지가 존재하지 않습니다. URL을 확인하거나 대시보드로 돌아가세요.",
+    err_export_format: "지원되지 않는 내보내기 형식입니다. format=json 또는 format=csv를 사용하세요.",
 };
 
 /// الحكم وشرحه حسب الدرجة واللغة.
@@ -787,7 +797,7 @@ pub static V2_AR: V2Texts = V2Texts {
     nav_compare: "مقارنة مشروعين",
     nav_watchlist: "قائمة المراقبة",
     nav_history: "السجل",
-    nav_settings: "الإعدادات والتخصيص",
+    nav_settings: "الإعدادات",
     nav_methodology: "المنهجية",
     nav_api: "واجهة API",
     menu_label: "القائمة",
@@ -817,7 +827,7 @@ pub static V2_AR: V2Texts = V2Texts {
     watch_never: "لم يُحلَّل بعد",
     watch_reanalyze: "إعادة تحليل",
     watch_remove: "إزالة",
-    watch_add_from_result: "أضف لقائمة المراقبة",
+    watch_add_from_result: "أضف للمراقبة",
     history_title: "سجل التحليلات",
     history_sub: "كل التحليلات المحفوظة في هذه النسخة، مع بحث وترتيب وحذف.",
     history_search_ph: "ابحث باسم المستودع…",
@@ -891,10 +901,10 @@ pub static V2_AR: V2Texts = V2Texts {
 
 pub static V2_EN: V2Texts = V2Texts {
     nav_dashboard: "Dashboard",
-    nav_compare: "Compare two projects",
+    nav_compare: "Compare",
     nav_watchlist: "Watchlist",
     nav_history: "History",
-    nav_settings: "Settings & branding",
+    nav_settings: "Settings",
     nav_methodology: "Methodology",
     nav_api: "API",
     menu_label: "Menu",
@@ -1001,7 +1011,7 @@ pub static V2_ZH: V2Texts = V2Texts {
     nav_compare: "对比两个项目",
     nav_watchlist: "关注列表",
     nav_history: "历史记录",
-    nav_settings: "设置与品牌定制",
+    nav_settings: "设置",
     nav_methodology: "方法论",
     nav_api: "API 接口",
     menu_label: "菜单",
@@ -1108,7 +1118,7 @@ pub static V2_KO: V2Texts = V2Texts {
     nav_compare: "두 프로젝트 비교",
     nav_watchlist: "관심 목록",
     nav_history: "기록",
-    nav_settings: "설정 및 브랜딩",
+    nav_settings: "설정",
     nav_methodology: "방법론",
     nav_api: "API",
     menu_label: "메뉴",

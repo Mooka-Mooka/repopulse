@@ -68,6 +68,17 @@ its limits stated openly (see [Scoring methodology](#scoring-methodology)).
 - **Single small binary** (~7 MB release build), server-rendered HTML, no
   JavaScript framework, no external assets to host.
 
+## What's new in 0.2.1
+
+- **Design-system overhaul** — the whole UI now derives from one numeric
+  grid (8px spacing scale, unified card padding, fixed row heights) documented
+  in [docs/DESIGN-CHECKLIST.md](docs/DESIGN-CHECKLIST.md). Card rows share
+  edges and heights, tables never overflow on mobile, the sidebar labels no
+  longer wrap, and every page was audited at 1440/1024/768/420/360px in all
+  four languages with zero horizontal scroll.
+- **Fixes** — styled 404 page, favicon, invalid export format now returns 400,
+  `/healthz` reports the real package version.
+
 ## What's new in v2 (0.2.0)
 
 - **Professional sidebar** — fixed navigation (Dashboard, Compare,

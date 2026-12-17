@@ -575,6 +575,14 @@ async fn export(
 ) -> Response {
     let (lang, explicit) = resolve_lang(q.lang.as_deref(), &headers);
     let format = q.format.clone().unwrap_or_else(|| "json".to_string());
+    if !format.eq_ignore_ascii_case("json") && !format.eq_ignore_ascii_case("csv") {
+        let resp = (
+            StatusCode::BAD_REQUEST,
+            Json(serde_json::json!({"error": lang.texts().err_export_format})),
+        )
+            .into_response();
+        return with_lang_cookie(resp, lang, explicit);
+    }
     let resp = match q.repo.filter(|r| !r.trim().is_empty()) {
         None => (
             StatusCode::BAD_REQUEST,
@@ -652,7 +660,7 @@ async fn api_analyze(
 }
 
 async fn healthz() -> Json<serde_json::Value> {
-    Json(serde_json::json!({"status": "ok", "service": "repopulse", "version": "0.2.0"}))
+    Json(serde_json::json!({"status": "ok", "service": "repopulse", "version": env!("CARGO_PKG_VERSION")}))
 }
 
 async fn logo() -> Response {
@@ -691,6 +699,21 @@ async fn custom_logo(State(state): State<AppState>) -> Response {
     }
 }
 
+async fn not_found(
+    State(state): State<AppState>,
+    Query(q): Query<LangQuery>,
+    headers: HeaderMap,
+) -> Response {
+    let (lang, explicit) = resolve_lang(q.lang.as_deref(), &headers);
+    let settings = state.db.settings();
+    let resp = (
+        StatusCode::NOT_FOUND,
+        Html(views::error_page(lang, &settings, lang.texts().err_page_not_found)),
+    )
+        .into_response();
+    with_lang_cookie(resp, lang, explicit)
+}
+
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
     let port: u16 = std::env::var("PORT")
@@ -727,6 +750,8 @@ async fn main() -> anyhow::Result<()> {
         .route("/healthz", get(healthz))
         .route("/assets/logo.png", get(logo))
         .route("/assets/custom-logo", get(custom_logo))
+        .route("/favicon.ico", get(logo))
+        .fallback(not_found)
         .with_state(state);
     let addr = format!("0.0.0.0:{port}");
     let listener = tokio::net::TcpListener::bind(&addr).await?;

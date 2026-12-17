@@ -1,6 +1,6 @@
 [package]
 name = "repopulse"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2021"
 description = "RepoPulse — measure the pulse of any GitHub open-source project (activity, community, maintenance, bus factor) in Arabic, English, Chinese, and Korean"
 keywords = ["github", "open-source", "axum", "health-check", "i18n"]
