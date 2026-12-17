@@ -59,6 +59,28 @@ RepoPulse 在一个页面内回答这六个问题，并公开其评分方法与�
 - **单个小巧的二进制文件**（release 构建约 7 MB），服务端渲染 HTML，
   无 JavaScript 框架，无需托管外部静态资源。
 
+## v2 (0.2.0) 新功能
+
+- **专业侧边栏**——固定导航（分析面板、对比两个项目、关注列表、历史记录、
+  设置与品牌定制、方法论、API），带线条图标和清晰的当前状态。阿拉伯语 RTL
+  时在右侧，LTR 语言时自动在左侧，小屏幕上收起为菜单按钮。
+- **打造你的品牌（品牌定制）**——在**设置与品牌定制**中，任何运行实例的人
+  都可以上传自己的标志（PNG/JPG/WebP/SVG，最大 1MB，按文件签名验证类型）、
+  修改应用名称和副标题，并用实时预览挑选主色与辅色。品牌保存在 SQLite 中，
+  立即应用到所有页面，也可一键重置为默认 MOOKA 品牌。注意：定制仅限本地
+  实例——目前还没有用户账户。
+- **对比两个项目**：总脉搏与六项子分数在一张表中，每项标准标出胜者，显示
+  分差并给出简短结论。
+- **关注列表**——关注仓库（从结果页或手动添加），保留上次分数与检查日期，
+  一键重新分析，可移除。
+- **完整历史页**，支持搜索、排序（最新/分数/名称）、逐条删除与全部清空。
+- **导出**任意分析为可下载的 **JSON** 或 **CSV** 文件，此外还有复制分享
+  文本与分享到 X。
+- **方法论与 API 页面**，记录评分权重、结论区间、诚实的局限，以及每个
+  接口和示例。
+- **面板统计**：已保存分析数、平均脉搏、最高项目、最近活动。
+- 以上全部完整翻译为四种语言，语言切换器会保留当前页面。
+
 ## 真实示例
 
 以下为 RepoPulse 基于 GitHub 实时数据生成的真实分析（2026 年 12 月）：
@@ -212,6 +234,14 @@ curl "http://localhost:8080/api/analyze?repo=gofiber/fiber"
 | `GET /api/analyze?repo=owner/repo` | 以 JSON 返回完整分析 |
 | `GET /healthz` | `{"status":"ok","service":"repopulse"}` |
 | `GET /assets/logo.png` | MOOKA 标志（内嵌于二进制文件） |
+| `GET /compare?a=owner/repo&b=owner/repo` | 双项目并排对比页 |
+| `GET /watchlist` · `POST /watchlist/add` · `POST /watchlist/remove` | 关注列表 |
+| `GET /history?q=&sort=` · `POST /history/delete` · `POST /history/clear` | 完整历史：搜索/排序/删除 |
+| `GET /settings` · `POST /settings` (multipart) | 品牌定制：上传标志、应用名称、副标题、强调色 |
+| `POST /settings/reset` · `POST /settings/logo/reset` | 重置品牌 / 恢复默认标志 |
+| `GET /methodology` · `GET /api-docs` | 方法论与 API 文档页 |
+| `GET /export?repo=owner/repo&format=json\|csv` | 将分析下载为 JSON/CSV 文件 |
+| `GET /assets/custom-logo` | 上传的自定义标志（无则为默认标志） |
 
 ## 技术栈
 

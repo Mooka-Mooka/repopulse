@@ -68,6 +68,36 @@ its limits stated openly (see [Scoring methodology](#scoring-methodology)).
 - **Single small binary** (~7 MB release build), server-rendered HTML, no
   JavaScript framework, no external assets to host.
 
+## What's new in v2 (0.2.0)
+
+- **Professional sidebar** — fixed navigation (Dashboard, Compare,
+  Watchlist, History, Settings & branding, Methodology, API) with line icons
+  and a clear active state. It sits on the right in Arabic RTL and on the
+  left in LTR languages automatically, and collapses behind a menu button
+  on small screens.
+- **Make it yours (brand customization)** — from **Settings & branding**
+  anyone running an instance can upload their own logo (PNG/JPG/WebP/SVG,
+  up to 1MB, type verified by file signature), rename the app, change the
+  tagline, and pick primary/secondary accent colors with a live preview.
+  Branding is stored in SQLite, applied instantly to every page, and can be
+  reset to the default MOOKA identity in one click. Note: customization is
+  local to the installed instance — there are no user accounts yet.
+- **Compare two projects** side by side: total pulse and all six sub-scores
+  in one table, the winner of each criterion highlighted, point differences,
+  and a plain summary verdict.
+- **Watchlist** — follow repositories (added from a result page or manually),
+  keep their last score and check date, re-analyze in one click, remove.
+- **Full history page** with search, sorting (recent / score / name),
+  per-entry deletion, and clear-all.
+- **Export** any analysis as a downloadable **JSON** or **CSV** file, in
+  addition to copy-share-text and Share on X.
+- **Methodology and API pages** documenting the scoring weights, verdict
+  bands, honest limits, and every endpoint with examples.
+- **Dashboard statistics**: saved analyses, average pulse, top project, and
+  last activity.
+- Everything above is fully translated in all four languages, and the
+  language switcher keeps you on the current page.
+
 ## Example results
 
 Real analyses produced by RepoPulse against live GitHub data (December 2026):
@@ -229,6 +259,14 @@ Errors return a JSON body `{"error": "…"}` with an appropriate HTTP status
 | `GET /api/analyze?repo=owner/repo` | Full analysis as JSON |
 | `GET /healthz` | `{"status":"ok","service":"repopulse"}` |
 | `GET /assets/logo.png` | MOOKA logo (embedded in the binary) |
+| `GET /compare?a=owner/repo&b=owner/repo` | Side-by-side comparison page |
+| `GET /watchlist` · `POST /watchlist/add` · `POST /watchlist/remove` | Watchlist |
+| `GET /history?q=&sort=` · `POST /history/delete` · `POST /history/clear` | Full history with search/sort/delete |
+| `GET /settings` · `POST /settings` (multipart) | Brand customization: logo upload, app name, tagline, accent colors |
+| `POST /settings/reset` · `POST /settings/logo/reset` | Reset branding / restore default logo |
+| `GET /methodology` · `GET /api-docs` | Methodology and API documentation pages |
+| `GET /export?repo=owner/repo&format=json\|csv` | Download analysis as JSON/CSV file |
+| `GET /assets/custom-logo` | Uploaded custom logo (falls back to default) |
 
 ## Tech stack
 

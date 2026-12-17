@@ -66,6 +66,33 @@ RepoPulse는 이 여섯 가지 질문에 한 화면에서 답하며, 채점 방�
 - **작은 단일 바이너리**(release 빌드 약 7MB), 서버 렌더링 HTML,
   JavaScript 프레임워크 없음, 호스팅할 외부 자산 없음.
 
+## v2 (0.2.0) 새 기능
+
+- **전문 사이드바** — 고정 내비게이션(분석 대시보드, 두 프로젝트 비교, 관심
+  목록, 기록, 설정 및 브랜딩, 방법론, API)에 라인 아이콘과 명확한 활성
+  상태를 갖췄습니다. 아랍어 RTL에서는 오른쪽, LTR 언어에서는 자동으로
+  왼쪽에 위치하며 작은 화면에서는 메뉴 버튼 뒤로 접힙니다.
+- **내 브랜드로 만들기(브랜드 맞춤 설정)** — **설정 및 브랜딩**에서 인스턴스를
+  운영하는 누구나 자기 로고를 업로드하고(PNG/JPG/WebP/SVG, 최대 1MB, 파일
+  시그니처로 형식 검증) 앱 이름과 태그라인을 바꾸고 실시간 미리보기로 기본/
+  보조 강조 색상을 고를 수 있습니다. 브랜딩은 SQLite에 저장되어 모든
+  페이지에 즉시 적용되며 기본 MOOKA 브랜딩으로 한 번에 재설정할 수 있습니다.
+  참고: 맞춤 설정은 설치된 인스턴스에만 적용됩니다 — 아직 사용자 계정이
+  없습니다.
+- **두 프로젝트 비교**: 총 맥박과 여섯 가지 하위 점수를 한 표에 보여 주고
+  기준마다 승자를 표시하며 점수 차이와 짧은 결론을 제공합니다.
+- **관심 목록** — 저장소를 팔로우하고(결과 페이지나 수동으로 추가) 마지막
+  점수와 확인 날짜를 보관하며 클릭 한 번으로 다시 분석하고 제거할 수
+  있습니다.
+- **전체 기록 페이지**: 검색, 정렬(최신/점수/이름), 항목 삭제, 전체 비우기.
+- **내보내기**: 분석을 다운로드 가능한 **JSON** 또는 **CSV** 파일로, 공유
+  문구 복사와 X 공유에 더해 제공합니다.
+- **방법론 및 API 페이지**: 채점 가중치, 결론 구간, 솔직한 한계, 모든
+  엔드포인트와 예시를 문서화합니다.
+- **대시보드 통계**: 저장된 분석 수, 평균 맥박, 최고 프로젝트, 최근 활동.
+- 위 모든 기능이 네 가지 언어로 완전히 번역되었고 언어 전환 시 현재
+  페이지가 유지됩니다.
+
 ## 실제 예시
 
 RepoPulse가 GitHub 실시간 데이터로 생성한 실제 분석입니다(2026년 12월).
@@ -226,6 +253,14 @@ curl "http://localhost:8080/api/analyze?repo=gofiber/fiber"
 | `GET /api/analyze?repo=owner/repo` | 전체 분석을 JSON으로 |
 | `GET /healthz` | `{"status":"ok","service":"repopulse"}` |
 | `GET /assets/logo.png` | MOOKA 로고(바이너리에 내장) |
+| `GET /compare?a=owner/repo&b=owner/repo` | 두 프로젝트 나란히 비교 페이지 |
+| `GET /watchlist` · `POST /watchlist/add` · `POST /watchlist/remove` | 관심 목록 |
+| `GET /history?q=&sort=` · `POST /history/delete` · `POST /history/clear` | 검색/정렬/삭제를 갖춘 전체 기록 |
+| `GET /settings` · `POST /settings` (multipart) | 브랜드 맞춤 설정: 로고 업로드, 앱 이름, 태그라인, 강조 색상 |
+| `POST /settings/reset` · `POST /settings/logo/reset` | 브랜딩 재설정 / 기본 로고 복원 |
+| `GET /methodology` · `GET /api-docs` | 방법론 및 API 문서 페이지 |
+| `GET /export?repo=owner/repo&format=json\|csv` | 분석을 JSON/CSV 파일로 다운로드 |
+| `GET /assets/custom-logo` | 업로드된 사용자 로고(없으면 기본 로고) |
 
 ## 기술 스택
 

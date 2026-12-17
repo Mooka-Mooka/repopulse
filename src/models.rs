@@ -84,3 +84,65 @@ pub struct RecentItem {
     pub verdict: String,
     pub analyzed_at: i64,
 }
+
+/// هوية النسخة القابلة للتخصيص من صفحة الإعدادات (محلية لهذه النسخة).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Settings {
+    pub app_name: String,
+    pub tagline: String,
+    pub accent1: String,
+    pub accent2: String,
+    pub has_custom_logo: bool,
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        Self {
+            app_name: "RepoPulse".to_string(),
+            tagline: "Open Source · Project Pulse".to_string(),
+            accent1: "#6C4CF1".to_string(),
+            accent2: "#14C8C0".to_string(),
+            has_custom_logo: false,
+        }
+    }
+}
+
+/// لون hex صالح بصيغة #RRGGBB.
+pub fn valid_hex_color(s: &str) -> bool {
+    let s = s.trim();
+    s.len() == 7
+        && s.starts_with('#')
+        && s[1..].chars().all(|c| c.is_ascii_hexdigit())
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WatchItem {
+    pub repo: String,
+    pub added_at: i64,
+    pub last_score: Option<u8>,
+    pub last_analyzed_at: Option<i64>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct Stats {
+    pub analyses_count: usize,
+    pub avg_score: Option<f64>,
+    pub top_repo: Option<String>,
+    pub top_score: Option<u8>,
+    pub last_activity: Option<i64>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn hex_color_validation() {
+        assert!(valid_hex_color("#6C4CF1"));
+        assert!(valid_hex_color("#14c8c0"));
+        assert!(!valid_hex_color("6C4CF1"));
+        assert!(!valid_hex_color("#12345"));
+        assert!(!valid_hex_color("#GGGGGG"));
+        assert!(!valid_hex_color("red;}</style><script>"));
+    }
+}
