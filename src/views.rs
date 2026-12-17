@@ -51,6 +51,8 @@ fn icon(name: &str) -> &'static str {
         "history" => r#"<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 1 2.5 6"/><path d="M3.5 12H8M3.5 12V7.5M12 8v4.5l3 2"/></svg>"#,
         "sliders" => r#"<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>"#,
         "code" => r#"<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6l-5 6 5 6M16 6l5 6-5 6"/></svg>"#,
+        "globe" => r#"<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg>"#,
+        "chevron" => r#"<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg>"#,
         "menu" => r#"<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>"#,
         "download" => r#"<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10.5l5 5 5-5M4 21h16"/></svg>"#,
         "trash" => r#"<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>"#,
@@ -79,19 +81,33 @@ fn icon_for_key(key: &str) -> &'static str {
 const CSS: &str = include_str!("../assets/tailwind.css");
 
 fn lang_switcher(lang: Lang, current_path: &str) -> String {
-    let links: String = Lang::ALL
+    let label = lang.v2().language_label;
+    let options: String = Lang::ALL
         .iter()
         .map(|l| {
-            let active = if *l == lang { " lang-active" } else { "" };
+            let active = *l == lang;
+            let cls = if active { "lang-option is-active" } else { "lang-option" };
+            let check = if active { icon("check") } else { "" };
             format!(
-                r#"<a class="lang-link{active}" href="{current_path}lang={code}" hreflang="{html_lang}" lang="{html_lang}">{name}</a>"#,
+                r#"<a class="{cls}" role="option" aria-selected="{active}" href="{current_path}lang={code}" hreflang="{html_lang}" lang="{html_lang}"><span class="min-w-0 flex-1 truncate">{name}</span><span class="lang-code" dir="ltr">{code_upper}</span><span class="lang-check" aria-hidden="true">{check}</span></a>"#,
                 code = l.code(),
+                code_upper = l.code().to_uppercase(),
                 html_lang = l.html_lang(),
-                name = l.native_name()
+                name = l.native_name(),
             )
         })
         .collect();
-    format!(r#"<nav class="lang-switch" dir="ltr" aria-label="Language">{links}</nav>"#)
+    format!(
+        r#"<div class="lang-select" id="lang-select">
+  <button type="button" class="lang-btn" id="lang-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="lang-menu" aria-label="{label}: {current}">{globe}<span class="lang-btn-name" lang="{html_lang}">{current}</span><span class="lang-chevron" aria-hidden="true">{chevron}</span></button>
+  <div class="lang-menu" id="lang-menu" role="listbox" aria-label="{label}" hidden>{options}</div>
+</div>"#,
+        label = esc(label),
+        current = lang.native_name(),
+        html_lang = lang.html_lang(),
+        globe = icon("globe"),
+        chevron = icon("chevron"),
+    )
 }
 
 fn sidebar(lang: Lang, settings: &Settings, active: &str) -> String {
@@ -148,6 +164,16 @@ fn layout(
     current_path: &str,
 ) -> String {
     let t = lang.texts();
+    let v = lang.v2();
+    let (page_icon, page_title, page_sub) = match active {
+        "compare" => ("compare", v.nav_compare, v.compare_sub),
+        "watchlist" => ("eye", v.nav_watchlist, v.watch_sub),
+        "history" => ("history", v.nav_history, v.history_sub),
+        "settings" => ("sliders", v.nav_settings, v.settings_sub),
+        "methodology" => ("book", v.nav_methodology, v.method_sub),
+        "api" => ("code", v.nav_api, v.api_sub),
+        _ => ("grid", v.nav_dashboard, t.home_title),
+    };
     format!(
         r#"<!DOCTYPE html>
 <html lang="{html_lang}" dir="{dir}">
@@ -165,11 +191,17 @@ fn layout(
 <div class="shell">
 {sidebar}
 <div class="flex min-w-0 flex-col">
-<header class="relative z-[1] flex items-center gap-4 px-(--page-pad) pt-6">
-  <button type="button" class="menu-btn" id="menu-btn" aria-label="{menu_label}">{menu_icon}</button>
-  <div class="ms-auto flex min-w-0 items-center gap-3">
+<header class="app-header h-[72px] max-xs:h-16">
+  <div class="mx-auto flex h-full w-full max-w-[calc(1120px+2*var(--page-pad))] items-center gap-3 px-(--page-pad) max-xs:gap-2">
+    <button type="button" class="menu-btn" id="menu-btn" aria-label="{menu_label}" aria-expanded="false" aria-controls="sidebar">{menu_icon}</button>
+    <span class="tile tile-sm max-xs:hidden" aria-hidden="true">{page_icon}</span>
+    <div class="min-w-0 flex-1">
+      <p class="header-title">{page_title}</p>
+      <p class="header-sub max-xs:hidden">{page_sub}</p>
+    </div>
+    <span class="version-badge max-tab:hidden" dir="ltr">v{version}</span>
+    <a class="header-link max-desk:hidden" href="https://github.com/Mooka-Mooka/repopulse" target="_blank" rel="noopener"><span dir="ltr">GitHub</span>{external_icon}</a>
     {switcher}
-    <span class="chip max-wide:hidden">{chip}</span>
   </div>
 </header>
 <main class="relative z-[1] mx-auto w-full max-w-[calc(1120px+2*var(--page-pad))] flex-1 px-(--page-pad) pt-6 pb-16">
@@ -194,8 +226,50 @@ var form = document.getElementById('analyze-form');
 if (form) {{ form.addEventListener('submit', function(){{ var b=document.getElementById('analyze-btn'); if(b){{ b.disabled=true; b.textContent=document.body.getAttribute('data-analyzing'); }} }}); }}
 var menuBtn = document.getElementById('menu-btn');
 var overlay = document.getElementById('nav-overlay');
-if (menuBtn) {{ menuBtn.addEventListener('click', function(){{ document.body.classList.toggle('nav-open'); }}); }}
-if (overlay) {{ overlay.addEventListener('click', function(){{ document.body.classList.remove('nav-open'); }}); }}
+if (menuBtn) {{ menuBtn.addEventListener('click', function(){{ var open = document.body.classList.toggle('nav-open'); menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); }}); }}
+if (overlay) {{ overlay.addEventListener('click', function(){{ document.body.classList.remove('nav-open'); if (menuBtn) menuBtn.setAttribute('aria-expanded', 'false'); }}); }}
+var langBtn = document.getElementById('lang-btn');
+var langMenu = document.getElementById('lang-menu');
+function closeLang(focusBtn) {{
+  if (!langMenu || langMenu.hidden) return;
+  langMenu.hidden = true;
+  langBtn.setAttribute('aria-expanded', 'false');
+  if (focusBtn) langBtn.focus();
+}}
+function openLang() {{
+  langMenu.hidden = false;
+  langBtn.setAttribute('aria-expanded', 'true');
+}}
+if (langBtn && langMenu) {{
+  var langOptions = Array.prototype.slice.call(langMenu.querySelectorAll('.lang-option'));
+  langBtn.addEventListener('click', function(ev) {{
+    ev.stopPropagation();
+    if (langMenu.hidden) openLang(); else closeLang(false);
+  }});
+  langBtn.addEventListener('keydown', function(ev) {{
+    if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {{
+      ev.preventDefault();
+      openLang();
+      var target = ev.key === 'ArrowDown' ? langOptions[0] : langOptions[langOptions.length - 1];
+      if (target) target.focus();
+    }}
+  }});
+  langMenu.addEventListener('keydown', function(ev) {{
+    var i = langOptions.indexOf(document.activeElement);
+    if (ev.key === 'Escape') {{ ev.preventDefault(); closeLang(true); }}
+    else if (ev.key === 'ArrowDown') {{ ev.preventDefault(); langOptions[(i + 1) % langOptions.length].focus(); }}
+    else if (ev.key === 'ArrowUp') {{ ev.preventDefault(); langOptions[(i - 1 + langOptions.length) % langOptions.length].focus(); }}
+    else if (ev.key === 'Home') {{ ev.preventDefault(); langOptions[0].focus(); }}
+    else if (ev.key === 'End') {{ ev.preventDefault(); langOptions[langOptions.length - 1].focus(); }}
+    else if (ev.key === 'Tab') {{ closeLang(false); }}
+  }});
+  document.addEventListener('click', function(ev) {{
+    if (!langMenu.hidden && !ev.target.closest('#lang-select')) closeLang(false);
+  }});
+  document.addEventListener('keydown', function(ev) {{
+    if (ev.key === 'Escape') closeLang(false);
+  }});
+}}
 document.querySelectorAll('[data-confirm]').forEach(function(el){{
   el.addEventListener('submit', function(ev){{ if (!window.confirm(el.getAttribute('data-confirm'))) ev.preventDefault(); }});
 }});
@@ -238,7 +312,11 @@ if (nameInput) {{ nameInput.addEventListener('input', function(){{
         menu_label = esc(lang.v2().menu_label),
         menu_icon = icon("menu"),
         switcher = lang_switcher(lang, current_path),
-        chip = esc(t.chip),
+        page_icon = icon(page_icon),
+        page_title = esc(page_title),
+        page_sub = esc(page_sub),
+        version = env!("CARGO_PKG_VERSION"),
+        external_icon = icon("external"),
     )
 }
 

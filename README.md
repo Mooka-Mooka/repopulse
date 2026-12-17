@@ -69,6 +69,20 @@ its limits stated openly (see [Scoring methodology](#scoring-methodology)).
 - **Single small binary** (~7 MB release build), server-rendered HTML, no
   JavaScript framework, no external assets to host.
 
+## What's new in 0.3.1
+
+- **Professional sticky header** — every page now has a fixed-height glass
+  app header inside the content column (it never covers the sidebar, in RTL
+  or LTR): page icon, title and one-line subtitle on the start side, and a
+  version badge, GitHub link, and the language select on the end side, on
+  one alignment line with safe spacing at every width down to 360px.
+- **Language select dropdown** — the row of language links became a proper
+  select: a globe button showing the current language, opening a glass menu
+  with English, العربية, 简体中文, and 한국어, a check on the current one,
+  and full keyboard support (arrows, Home/End, Escape, outside click).
+  Choosing a language keeps the current page and parameters and persists
+  in the cookie, as before.
+
 ## What's new in 0.3.0
 
 - **Tailwind CSS v4 interface** — the UI was migrated from hand-written CSS

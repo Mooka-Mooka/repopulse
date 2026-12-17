@@ -1,5 +1,5 @@
 /* ============================================================
-   RepoPulse design system v0.3.0 — Tailwind CSS v4
+   RepoPulse design system v0.3.1 — Tailwind CSS v4
    Source of truth: @theme tokens below. Templates (src/views.rs)
    compose layout/spacing/typography from utilities; repeated
    primitives live in @layer components via @apply.
@@ -223,24 +223,100 @@
   }
   .menu-btn svg { @apply size-6; }
 
-  /* language switcher */
-  .lang-switch {
-    @apply flex gap-1 rounded-full border border-line p-1;
+  /* app header: sticky glass bar inside the content column (never over
+     the sidebar), fixed height, one alignment line */
+  .app-header {
+    @apply sticky top-0 z-30;
+    background: linear-gradient(120deg, rgb(13 17 62 / 0.82), rgb(24 18 78 / 0.78));
+    border-bottom: 1px solid var(--color-line);
+    box-shadow: 0 14px 36px rgb(0 0 0 / 0.30),
+      0 1px 0 color-mix(in srgb, var(--teal) 16%, transparent),
+      inset 0 1px 0 rgb(255 255 255 / 0.08);
+    backdrop-filter: blur(16px);
+  }
+  .header-title {
+    @apply truncate text-[1.0625rem] leading-tight font-extrabold;
+  }
+  .header-sub {
+    @apply mt-0.5 truncate text-[0.8125rem] leading-snug text-faint;
+  }
+  .version-badge {
+    @apply inline-flex min-h-9 flex-none items-center rounded-full px-3
+      font-mono text-xs font-bold whitespace-nowrap text-mint;
+    border: 1px solid color-mix(in srgb, var(--teal) 45%, transparent);
+    background: color-mix(in srgb, var(--teal) 8%, transparent);
+  }
+  .header-link {
+    @apply inline-flex min-h-11 flex-none items-center gap-2 rounded-full
+      border border-line px-4 text-sm font-bold whitespace-nowrap text-muted
+      no-underline transition duration-150;
     background: rgb(16 22 74 / 0.55);
-    box-shadow: 0 0 18px color-mix(in srgb, var(--violet) 18%, transparent);
   }
-  .lang-link {
-    @apply inline-flex min-h-10 items-center rounded-full px-3 py-1 text-sm
-      font-semibold whitespace-nowrap text-muted no-underline transition duration-150;
+  .header-link svg { @apply size-4 flex-none text-accent; }
+  .header-link:hover { @apply text-white; border-color: var(--teal); }
+
+  /* language select: professional dropdown, native names, check on current */
+  .lang-select { @apply relative flex-none; }
+  .lang-btn {
+    @apply inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full
+      border border-line px-4 py-2 text-sm leading-snug font-bold whitespace-nowrap
+      text-ink transition duration-150;
+    background: linear-gradient(120deg,
+      color-mix(in srgb, var(--violet) 30%, transparent),
+      rgb(16 22 74 / 0.65));
+    box-shadow: 0 0 18px color-mix(in srgb, var(--violet) 20%, transparent);
   }
-  .lang-link:hover { @apply text-white; background: color-mix(in srgb, var(--violet) 30%, transparent); }
-  @media (max-width: 35rem) {
-    .lang-link { padding-inline: 6px; font-size: 0.8125rem; }
+  .lang-btn > svg { @apply size-[18px] flex-none text-accent; }
+  .lang-btn:hover { border-color: var(--teal); }
+  .lang-btn[aria-expanded="true"] {
+    border-color: var(--teal);
+    background: linear-gradient(120deg,
+      color-mix(in srgb, var(--violet) 45%, transparent),
+      color-mix(in srgb, var(--teal) 18%, transparent));
   }
-  .lang-link.lang-active {
+  .lang-chevron { @apply inline-grid flex-none place-items-center text-muted transition-transform duration-150; }
+  .lang-chevron svg { @apply size-4; }
+  .lang-btn[aria-expanded="true"] .lang-chevron { transform: rotate(180deg); }
+  .lang-menu {
+    @apply absolute z-50 flex w-[232px] flex-col gap-1 rounded-[18px] p-1.5;
+    inset-inline-end: 0;
+    top: calc(100% + 8px);
+    max-width: calc(100vw - 32px);
+    border: 1px solid var(--color-line);
+    background: linear-gradient(160deg, rgb(34 28 96 / 0.94), rgb(10 14 56 / 0.96));
+    box-shadow: 0 24px 60px rgb(0 0 0 / 0.5),
+      0 0 34px color-mix(in srgb, var(--violet) 22%, transparent),
+      inset 0 1px 0 rgb(255 255 255 / 0.12);
+    backdrop-filter: blur(18px);
+    animation: lang-pop 0.16s ease;
+  }
+  .lang-menu[hidden] { display: none; }
+  @keyframes lang-pop {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: none; }
+  }
+  .lang-option {
+    @apply flex min-h-11 items-center gap-3 rounded-xl px-3 py-2
+      text-[0.9375rem] leading-snug font-semibold whitespace-nowrap text-muted
+      no-underline transition duration-150;
+  }
+  .lang-option:hover, .lang-option:focus-visible {
     @apply text-white;
-    background: linear-gradient(120deg, var(--violet), var(--teal));
-    box-shadow: 0 4px 14px color-mix(in srgb, var(--violet) 50%, transparent);
+    background: color-mix(in srgb, var(--violet) 30%, transparent);
+  }
+  .lang-option.is-active {
+    @apply text-white;
+    background: linear-gradient(120deg,
+      color-mix(in srgb, var(--violet) 48%, transparent),
+      color-mix(in srgb, var(--teal) 22%, transparent));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--teal) 45%, transparent);
+  }
+  .lang-code { @apply flex-none font-mono text-xs font-bold text-faint; }
+  .lang-option.is-active .lang-code { @apply text-mint; }
+  .lang-check { @apply inline-grid size-5 flex-none place-items-center text-accent; }
+  .lang-check svg { @apply size-5; }
+  @media (max-width: 35rem) {
+    .lang-btn { padding-inline: 12px; }
   }
 
   .brand-logo { @apply block h-11 w-auto max-w-[200px] object-contain; }

@@ -1,4 +1,4 @@
-# RepoPulse — Design Checklist (v0.3.0, Tailwind CSS v4)
+# RepoPulse — Design Checklist (v0.3.1, Tailwind CSS v4)
 
 Numeric rules every page must pass before release. The UI is Tailwind CSS v4:
 tokens live in `@theme` in `assets/input.css`, repeated primitives in
@@ -41,14 +41,35 @@ typography from utilities with logical properties. Regenerate the committed
 - [ ] Zero horizontal scroll at every width, in Arabic and English (spot-check zh/ko).
 - [ ] Sidebar off-canvas ≤960px with overlay; menu button 48px; touch targets ≥40px.
 - [ ] Sub-score cards 3 → 2 (≤1280px) → 1 (≤760px) columns, `minmax(0,1fr)` always.
-- [ ] Search/compare forms stack ≤560/760px; buttons full width; language switcher
-      never crowds the topbar (top chip hidden ≤1280px, sidebar chip is the canonical one).
+- [ ] Search/compare forms stack ≤560/760px; buttons full width.
 - [ ] Gauge 232px (208px ≤560px), centered, score never clipped.
+
+## App header & language select
+- [ ] Sticky glass header inside the content column only — it never covers the
+      sidebar in RTL or LTR; fixed height 72px (64px ≤560px), bottom border,
+      soft glow shadow, backdrop blur.
+- [ ] One alignment line, in order: mobile menu button (≤960px), page icon
+      tile (hidden ≤560px), page title + one-line truncated subtitle
+      (subtitle hidden ≤560px), then version badge (hidden ≤760px), GitHub
+      link (hidden ≤1100px), language select. No wrap, no overlap, title
+      truncates before anything crowds; remove elements, never shrink all.
+- [ ] Language is a professional select dropdown, not a row of links: button
+      shows globe icon + current native name + chevron (rotates when open);
+      glass menu (232px, aligned to the inline-end edge) lists English,
+      العربية, 简体中文, 한국어 with language codes and a check on the current
+      one; hover/focus/active states on every option, rows ≥44px.
+- [ ] Dropdown accessibility: `aria-haspopup="listbox"`, `aria-expanded`,
+      `role="listbox"/"option"` + `aria-selected`, closes on Escape (focus
+      returns to the button), outside click, and Tab; ArrowUp/ArrowDown/
+      Home/End move between options. Choosing a language keeps the current
+      page and parameters and persists via the language cookie.
 
 ## Languages & direction
 - [ ] Arabic RTL, English/Chinese/Korean LTR; `lang` attribute correct per language.
 - [ ] Latin names isolated (`unicode-bidi:isolate`) inside Arabic text; one start edge.
 - [ ] Every new string exists in all four languages before release.
+- [ ] Language select verified by actually choosing each language in a browser
+      and landing back on the same page (cookie + parameters preserved).
 
 ## Visual identity (MOOKA)
 - [ ] Navy→violet gradient, glowing glass cards (never flat), teal/violet neon edges.
