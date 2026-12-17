@@ -31,7 +31,11 @@ public data.
 - `src/github.rs` — GitHub REST API client
 - `src/db.rs` — SQLite history and cache
 - `src/views.rs` — server-rendered HTML
-- `assets/style.css` — MOOKA visual identity
+- `assets/input.css` — Tailwind CSS v4 source: `@theme` design tokens and
+  `@layer components` primitives (MOOKA visual identity)
+- `assets/tailwind.css` — generated CSS, committed and embedded in the
+  binary; regenerate with `npm install && npm run build:css` after editing
+  templates (running the app needs no Node)
 
 ## Guidelines
 
@@ -43,9 +47,13 @@ public data.
   README changes should be mirrored across the four README files. If you can
   only write one language, say so in the pull request and we will help with
   the rest.
-- **Arabic is RTL; the other languages are LTR.** Use CSS logical properties
-  (`margin-inline-start`, `text-align: start`, …) so layouts work in both
+- **Arabic is RTL; the other languages are LTR.** Use Tailwind logical
+  utilities (`ms/me/ps/pe`, `text-start`, …) so layouts work in both
   directions, and check your change in at least one RTL and one LTR language.
+- **UI changes follow `docs/DESIGN-CHECKLIST.md`**: tokens and components
+  first, utilities in templates, 8px spacing, equal-height card rows, and a
+  responsive check at 1440/1024/768/420/360px before submitting. Always
+  commit the regenerated `assets/tailwind.css` with template changes.
 - **Tests:** add or update unit tests for scoring, parsing, or i18n changes,
   and make sure `cargo test` passes before opening a pull request.
 - **No binary assets.** The repository is text-only by design; the MOOKA

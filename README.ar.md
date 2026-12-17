@@ -6,6 +6,7 @@
 
 [![Rust](https://img.shields.io/badge/Rust-stable-orange?logo=rust&logoColor=white)](https://www.rust-lang.org/)
 [![Axum](https://img.shields.io/badge/Axum-0.8-blue)](https://github.com/tokio-rs/axum)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-38bdf8?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 ‏RepoPulse تطبيق ويب كامل بلغة **Rust** يقيس «نبض» أي مستودع عام على
@@ -63,6 +64,19 @@ GitHub. الصق رابط المستودع (أو اكتب `owner/repo` فقط)،
   أو الخاصة، وبلوغ حدّ معدل GitHub.
 - **ملف تنفيذي واحد صغير** (~7MB في بناء الإنتاج)، صفحات تُرندر من
   الخادم، بلا إطار JavaScript وبلا أصول خارجية تحتاج استضافة.
+
+## الجديد في 0.3.0
+
+- **واجهة Tailwind CSS v4** — هاجرت الواجهة من CSS يدوي إلى Tailwind:
+  رموز تصميم في `@theme` (ألوان MOOKA، تدرج الخطوط، أنصاف الأقطار،
+  ظلال التوهج، نقاط تجاوب مسماة)، ومكونات قابلة لإعادة الاستخدام في
+  `@layer components` (بطاقة زجاجية، أزرار، بلاطات أيقونات، تنقل، حقول)،
+  وتخطيط ومساحات وطباعة مركبة من أدوات Tailwind في القوالب بخصائص منطقية
+  لاتجاه RTL/LTR كامل. ألوان التمييز المخصصة ما تزال تُطبق فورًا عبر
+  متغيرات CSS (`@theme inline`). ملف `assets/tailwind.css` المولّد
+  مضمّن في المشروع والثنائي، فلا يحتاج `cargo run` إلى Node؛ وبعد تعديل
+  القوالب شغّل `npm install && npm run build:css`. تحققنا بمصفوفة متصفح
+  من 92 تركيبة (صفحات × 1440/1024/768/420/360px × لغات): صفر فيض وصفر تداخل.
 
 ## الجديد في 0.2.1
 
@@ -276,6 +290,8 @@ curl "http://localhost:8080/api/analyze?repo=gofiber/fiber"
   GitHub REST API، مع دعم بروكسي النظام وشهادات الجذر الأصلية.
 - **[rusqlite](https://github.com/rusqlite/rusqlite)** (SQLite مضمّنة) —
   سجل التحليلات وتخزين مؤقت ساعة؛ لا خادم قاعدة بيانات لتشغيله.
+- **[Tailwind CSS](https://tailwindcss.com/) v4** — رموز تصميم ومكونات
+  وقوالب مركبة بالأدوات؛ CSS المولّد مضمّن فلا Node وقت التشغيل.
 - **serde / serde_json / chrono** — نمذجة البيانات والوقت.
 - HTML يُرندر من الخادم مع أيقونات SVG خطية مرسومة يدويًا؛ وشعار MOOKA
   مضمّن في الملف التنفيذي كمصفوفة بايتات (`src/logo.rs`)، فيبقى المستودع
@@ -294,7 +310,9 @@ repopulse/
 ├── README.zh-CN.md      # 简体中文
 ├── README.ko.md         # 한국어
 ├── assets/
-│   └── style.css        # هوية MOOKA البصرية
+│   ├── input.css        # مصدر Tailwind v4: رموز @theme والمكونات
+│   └── tailwind.css     # CSS مولّد (مضمّن في المشروع والثنائي)
+├── package.json         # أدوات Tailwind CLI (build:css)
 └── src/
     ├── main.rs          # الخادم والمسارات (Axum + Tokio)
     ├── github.rs        # عميل GitHub REST API ومعالجة الأخطاء

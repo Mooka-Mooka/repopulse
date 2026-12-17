@@ -6,6 +6,7 @@
 
 [![Rust](https://img.shields.io/badge/Rust-stable-orange?logo=rust&logoColor=white)](https://www.rust-lang.org/)
 [![Axum](https://img.shields.io/badge/Axum-0.8-blue)](https://github.com/tokio-rs/axum)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-38bdf8?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 RepoPulse is a complete web application written in **Rust** that measures the
@@ -67,6 +68,20 @@ its limits stated openly (see [Scoring methodology](#scoring-methodology)).
   repositories, and GitHub rate limits.
 - **Single small binary** (~7 MB release build), server-rendered HTML, no
   JavaScript framework, no external assets to host.
+
+## What's new in 0.3.0
+
+- **Tailwind CSS v4 interface** — the UI was migrated from hand-written CSS
+  to Tailwind: design tokens in `@theme` (MOOKA palette, type scale, radii,
+  glow shadows, named breakpoints), reusable primitives in
+  `@layer components` (glass card, buttons, icon tiles, nav, inputs), and
+  layout/spacing/typography composed from utilities in the templates with
+  logical properties for full RTL/LTR. Custom accent colors still apply
+  live via CSS variables (`@theme inline`). The generated
+  `assets/tailwind.css` is committed and embedded, so `cargo run` needs no
+  Node; after editing templates run `npm install && npm run build:css`.
+  Verified with a 92-combination browser matrix (pages ×
+  1440/1024/768/420/360px × languages): zero overflow, zero overlap.
 
 ## What's new in 0.2.1
 
@@ -289,6 +304,9 @@ Errors return a JSON body `{"error": "…"}` with an appropriate HTTP status
   REST API client, with system proxy and native root certificates support.
 - **[rusqlite](https://github.com/rusqlite/rusqlite)** (bundled SQLite) —
   analysis history and one-hour result cache; no database server to run.
+- **[Tailwind CSS](https://tailwindcss.com/) v4** — design tokens,
+  component primitives, and utility-composed templates; generated CSS is
+  committed and embedded, no Node needed at runtime.
 - **serde / serde_json / chrono** — data modeling and time handling.
 - Server-rendered HTML with hand-drawn inline SVG line icons; the MOOKA logo
   is embedded in the binary as a byte array (`src/logo.rs`), so the
@@ -307,7 +325,9 @@ repopulse/
 ├── README.zh-CN.md      # 简体中文
 ├── README.ko.md         # 한국어
 ├── assets/
-│   └── style.css        # MOOKA visual identity
+│   ├── input.css        # Tailwind v4 source: @theme tokens + components
+│   └── tailwind.css     # Generated CSS (committed, embedded in binary)
+├── package.json         # Tailwind CLI tooling (build:css)
 └── src/
     ├── main.rs          # Server and routes (Axum + Tokio)
     ├── github.rs        # GitHub REST API client and error mapping

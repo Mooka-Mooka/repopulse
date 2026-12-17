@@ -6,6 +6,7 @@
 
 [![Rust](https://img.shields.io/badge/Rust-stable-orange?logo=rust&logoColor=white)](https://www.rust-lang.org/)
 [![Axum](https://img.shields.io/badge/Axum-0.8-blue)](https://github.com/tokio-rs/axum)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-38bdf8?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 RepoPulse 是一个用 **Rust** 编写的完整 Web 应用，用于测量任何公开 GitHub
@@ -58,6 +59,17 @@ RepoPulse 在一个页面内回答这六个问题，并公开其评分方法与�
 - **友好的错误处理**：输入无效、仓库不存在/为私有、GitHub 速率限制。
 - **单个小巧的二进制文件**（release 构建约 7 MB），服务端渲染 HTML，
   无 JavaScript 框架，无需托管外部静态资源。
+
+## 0.3.0 新功能
+
+- **Tailwind CSS v4 界面** — 界面已从手写 CSS 迁移到 Tailwind：
+  `@theme` 设计令牌（MOOKA 配色、字号阶梯、圆角、辉光阴影、命名断点）、
+  `@layer components` 可复用组件（玻璃卡片、按钮、图标块、导航、输入框），
+  模板中用工具类组合布局/间距/排版，并以逻辑属性实现完整 RTL/LTR。
+  自定义强调色仍通过 CSS 变量实时生效（`@theme inline`）。生成的
+  `assets/tailwind.css` 已提交并嵌入二进制，`cargo run` 无需 Node；
+  修改模板后运行 `npm install && npm run build:css`。已用 92 种组合的
+  浏览器矩阵验证（页面 × 1440/1024/768/420/360px × 语言）：零溢出、零重叠。
 
 ## 0.2.1 新功能
 
@@ -262,6 +274,8 @@ curl "http://localhost:8080/api/analyze?repo=gofiber/fiber"
   REST API 客户端，支持系统代理与原生根证书。
 - **[rusqlite](https://github.com/rusqlite/rusqlite)**（内嵌 SQLite）——
   分析历史与一小时结果缓存；无需运行数据库服务器。
+- **[Tailwind CSS](https://tailwindcss.com/) v4** — 设计令牌、组件与
+  工具类模板；生成的 CSS 已嵌入，运行时无需 Node。
 - **serde / serde_json / chrono**——数据建模与时间处理。
 - 服务端渲染 HTML，配手绘的内联 SVG 线条图标；MOOKA 标志以字节数组形式
   内嵌于二进制文件（`src/logo.rs`），仓库与部署均不含二进制资源。
@@ -279,7 +293,9 @@ repopulse/
 ├── README.zh-CN.md      # 简体中文（本文件）
 ├── README.ko.md         # 한국어
 ├── assets/
-│   └── style.css        # MOOKA 视觉风格
+│   ├── input.css        # Tailwind v4 源码：@theme 令牌与组件
+│   └── tailwind.css     # 生成的 CSS（已提交并嵌入二进制）
+├── package.json         # Tailwind CLI 工具（build:css）
 └── src/
     ├── main.rs          # 服务器与路由（Axum + Tokio）
     ├── github.rs        # GitHub REST API 客户端与错误映射

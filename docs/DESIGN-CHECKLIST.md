@@ -1,13 +1,17 @@
-# RepoPulse — Design Checklist (v0.2.1)
+# RepoPulse — Design Checklist (v0.3.0, Tailwind CSS v4)
 
-Numeric rules every page must pass before release. All layout derives from the
-tokens at the top of `assets/style.css`; no ad-hoc spacing values.
+Numeric rules every page must pass before release. The UI is Tailwind CSS v4:
+tokens live in `@theme` in `assets/input.css`, repeated primitives in
+`@layer components` (`@apply`), and templates compose layout/spacing/
+typography from utilities with logical properties. Regenerate the committed
+`assets/tailwind.css` with `npm run build:css` after any template change;
+`cargo run` itself needs no Node. No ad-hoc spacing values.
 
 ## Grid & safe areas
 - [ ] Spacing only from the 8px scale: 4 / 8 / 12 / 16 / 24 / 32 / 40 / 48 / 64.
-- [ ] Page padding = `--page-pad` (clamp 16–40px); content max 1120px, centered.
+- [ ] Page padding = `--page-pad` (clamp 16–40px) via `px-(--page-pad)`; content max 1120px, centered.
 - [ ] Sidebar 272px; nav rows 56px; nav labels single line (ellipsis, never wrap).
-- [ ] Card padding = `--card-pad` (clamp 20–32px); grid gap 24px (16px ≤560px).
+- [ ] Card padding = `--card-pad` (clamp 20–32px) via `p-(--card-pad)`; grid gap 24px (`gap-6`).
 - [ ] No element touches a card edge: minimum inner safe area 16px everywhere.
 - [ ] Logo small (44px tall), clear space ≥16px on all sides, never stretched.
 
@@ -22,6 +26,16 @@ tokens at the top of `assets/style.css`; no ad-hoc spacing values.
       in compare headers); nothing escapes its card, nothing is clipped.
 - [ ] Tables never overflow: compare table is `table-layout:fixed` (40/22/22/16%);
       history hides verdict/date columns ≤760px; API table stacks ≤760px.
+
+## Tailwind discipline
+- [ ] Utilities in templates, primitives in `@layer components`; complex
+      behaviour (off-canvas sidebar, stacked tables, gauge) as token-driven
+      CSS in the components layer — never per-page style patches.
+- [ ] Custom accents reach utilities via `@theme inline`
+      (`--color-primary: var(--violet)`, `--color-accent: var(--teal)`).
+- [ ] Grids always `minmax(0,1fr)`, flex children `min-w-0`.
+- [ ] Generated `assets/tailwind.css` regenerated and committed with any
+      template change; `node_modules/` never committed.
 
 ## Responsive (verify 1440 / 1024 / 768 / 420 / 360)
 - [ ] Zero horizontal scroll at every width, in Arabic and English (spot-check zh/ko).

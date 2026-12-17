@@ -6,6 +6,7 @@
 
 [![Rust](https://img.shields.io/badge/Rust-stable-orange?logo=rust&logoColor=white)](https://www.rust-lang.org/)
 [![Axum](https://img.shields.io/badge/Axum-0.8-blue)](https://github.com/tokio-rs/axum)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-38bdf8?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 RepoPulse는 공개 GitHub 저장소의 "맥박"을 측정하는 **Rust**로 작성된
@@ -65,6 +66,19 @@ RepoPulse는 이 여섯 가지 질문에 한 화면에서 답하며, 채점 방�
   **친절한 오류 처리**.
 - **작은 단일 바이너리**(release 빌드 약 7MB), 서버 렌더링 HTML,
   JavaScript 프레임워크 없음, 호스팅할 외부 자산 없음.
+
+## 0.3.0 새 기능
+
+- **Tailwind CSS v4 인터페이스** — 수작업 CSS에서 Tailwind로 마이그레이션:
+  `@theme` 디자인 토큰(MOOKA 팔레트, 타입 스케일, 반경, 글로우 그림자,
+  이름 있는 중단점), `@layer components` 재사용 컴포넌트(글래스 카드,
+  버튼, 아이콘 타일, 내비게이션, 입력), 템플릿에서 유틸리티로 구성한
+  레이아웃/간격/타이포그래피와 논리 속성 기반 완전한 RTL/LTR. 사용자
+  지정 강조 색상은 CSS 변수(`@theme inline`)로 실시간 적용됩니다. 생성된
+  `assets/tailwind.css`가 커밋·내장되어 `cargo run`에 Node가 필요 없고,
+  템플릿 수정 후에는 `npm install && npm run build:css`를 실행하세요.
+  92개 조합 브라우저 매트릭스(페이지 × 1440/1024/768/420/360px × 언어)로
+  검증: 오버플로 0, 겹침 0.
 
 ## 0.2.1 새 기능
 
@@ -283,6 +297,8 @@ curl "http://localhost:8080/api/analyze?repo=gofiber/fiber"
   REST API 클라이언트, 시스템 프록시와 네이티브 루트 인증서 지원.
 - **[rusqlite](https://github.com/rusqlite/rusqlite)**(번들 SQLite) —
   분석 기록과 1시간 결과 캐시. 별도 데이터베이스 서버 불필요.
+- **[Tailwind CSS](https://tailwindcss.com/) v4** — 디자인 토큰, 컴포넌트,
+  유틸리티 템플릿; 생성 CSS가 내장되어 런타임에 Node 불필요.
 - **serde / serde_json / chrono** — 데이터 모델링과 시간 처리.
 - 손으로 그린 인라인 SVG 라인 아이콘을 곁들인 서버 렌더링 HTML. MOOKA
   로고는 바이트 배열로 바이너리에 내장되어(`src/logo.rs`) 저장소와 배포
@@ -301,7 +317,9 @@ repopulse/
 ├── README.zh-CN.md      # 简体中文
 ├── README.ko.md         # 한국어 (이 파일)
 ├── assets/
-│   └── style.css        # MOOKA 비주얼 아이덴티티
+│   ├── input.css        # Tailwind v4 소스: @theme 토큰과 컴포넌트
+│   └── tailwind.css     # 생성된 CSS(커밋·바이너리 내장)
+├── package.json         # Tailwind CLI 도구(build:css)
 └── src/
     ├── main.rs          # 서버와 라우트 (Axum + Tokio)
     ├── github.rs        # GitHub REST API 클라이언트와 오류 매핑

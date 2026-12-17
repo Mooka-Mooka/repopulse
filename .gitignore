@@ -15,3 +15,6 @@
 .idea/
 .vscode/
 .DS_Store
+
+# Node (Tailwind build tooling; generated CSS is committed)
+node_modules/
